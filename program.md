@@ -7,7 +7,7 @@ Important: unlike upstream autoresearch, this fork does **not** restrict experim
 Research priority:
 1. Evolve the hyperbolic algorithm itself first.
 2. Prefer cleaner, more elegant, more efficient geometry-aware designs over brute-force complexity.
-3. Use external literature as a first-class source of ideas. Refresh from primary sources when progress stalls or your ideas are drifting toward generic tuning.
+3. Let the agent decide from the current state when external search, papers, or official repos are useful for importing a stronger hyperbolic or architecture idea.
 4. Only change the remote execution layer when it directly improves research throughput or enables a hyperbolic experiment that would otherwise be blocked.
 
 ## Setup
@@ -74,15 +74,16 @@ That means:
 
 Do not behave like a generic hyperparameter tuner.
 
-Every experiment must be driven by one concrete hypothesis about hyperbolic geometry or a directly relevant language-model architecture idea. The hypothesis may come from:
-- your own reasoning about the current code, or
-- an external paper / official repo / author note that you checked first-hand.
+Every experiment should be driven by one concrete hypothesis about hyperbolic geometry or a directly relevant language-model architecture idea. The hypothesis may come from:
+- your own reasoning about the current code and recent experiment history, or
+- an external paper / official repo / author note that you decided to consult because the current state suggested it would be useful.
 
 For every experiment:
 - identify the hypothesis before editing code;
 - prefer changing `hyperbolic/` as the primary locus of the experiment;
 - only change `train.py` when it is directly required to support the chosen geometry hypothesis or to fix a verified training bug;
-- mention the hypothesis and, when applicable, the external source in the commit message and the `results.tsv` description.
+- mention the hypothesis and, when applicable, the external source in the commit message and the `results.tsv` description;
+- keep the loop strictly serial: do not begin the next experiment until the current one has been fully run, logged, and either kept or reverted.
 
 These do **not** count as valid primary research experiments on their own:
 - pure learning-rate sweeps;
@@ -91,8 +92,6 @@ These do **not** count as valid primary research experiments on their own:
 - generic throughput tweaks with no geometry hypothesis behind them.
 
 Those are only acceptable as support moves after a concrete geometry idea clearly demands them, or after a real implementation pathology has been identified.
-
-When progress stalls for roughly five experiments, or when recent ideas are drifting into generic tuning, pause and refresh your hypothesis pool from external primary sources on hyperbolic geometry, hyperbolic neural networks, and recent language-model architecture work. Then resume from one concrete geometry-driven hypothesis.
 
 ## Output format
 
@@ -139,7 +138,7 @@ Columns:
 LOOP FOREVER:
 
 1. Inspect git state and current best commit.
-2. Decide on exactly one concrete hypothesis for the next experiment. If the hypothesis pool is weak or stale, refresh it from external primary sources first.
+2. Decide on one concrete next idea from the current state. If useful, search external primary sources first and import one promising hyperbolic or architecture trick.
 3. Implement the experiment, with `hyperbolic/` as the default primary edit surface. Do not default to generic training hyperparameter tweaks.
 4. Commit the change.
 5. Run the remote experiment via `uv run python scripts/remote_run.py > run.log 2>&1`.
