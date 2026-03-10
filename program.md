@@ -7,7 +7,8 @@ Important: unlike upstream autoresearch, this fork does **not** restrict experim
 Research priority:
 1. Evolve the hyperbolic algorithm itself first.
 2. Prefer cleaner, more elegant, more efficient geometry-aware designs over brute-force complexity.
-3. Only change the remote execution layer when it directly improves research throughput or enables a hyperbolic experiment that would otherwise be blocked.
+3. Use external literature as a first-class source of ideas. Refresh from primary sources when progress stalls or your ideas are drifting toward generic tuning.
+4. Only change the remote execution layer when it directly improves research throughput or enables a hyperbolic experiment that would otherwise be blocked.
 
 ## Setup
 
@@ -69,6 +70,30 @@ That means:
 - Prefer improving Lorentz geometry, attention, normalization, residual structure, feed-forward structure, curvature handling, or hyperbolic optimization before touching orchestration code.
 - Do not add ugly engineering complexity unless it clearly unlocks a meaningful model improvement.
 
+## Hypothesis discipline
+
+Do not behave like a generic hyperparameter tuner.
+
+Every experiment must be driven by one concrete hypothesis about hyperbolic geometry or a directly relevant language-model architecture idea. The hypothesis may come from:
+- your own reasoning about the current code, or
+- an external paper / official repo / author note that you checked first-hand.
+
+For every experiment:
+- identify the hypothesis before editing code;
+- prefer changing `hyperbolic/` as the primary locus of the experiment;
+- only change `train.py` when it is directly required to support the chosen geometry hypothesis or to fix a verified training bug;
+- mention the hypothesis and, when applicable, the external source in the commit message and the `results.tsv` description.
+
+These do **not** count as valid primary research experiments on their own:
+- pure learning-rate sweeps;
+- pure batch-size sweeps;
+- pure stabilization-frequency sweeps;
+- generic throughput tweaks with no geometry hypothesis behind them.
+
+Those are only acceptable as support moves after a concrete geometry idea clearly demands them, or after a real implementation pathology has been identified.
+
+When progress stalls for roughly five experiments, or when recent ideas are drifting into generic tuning, pause and refresh your hypothesis pool from external primary sources on hyperbolic geometry, hyperbolic neural networks, and recent language-model architecture work. Then resume from one concrete geometry-driven hypothesis.
+
 ## Output format
 
 The remote wrapper must preserve the summary fields in the local `run.log`, so these commands remain valid:
@@ -114,15 +139,16 @@ Columns:
 LOOP FOREVER:
 
 1. Inspect git state and current best commit.
-2. Change `train.py`, `hyperbolic/`, or, if truly needed, the remote execution layer with one concrete experimental idea.
-3. Commit the change.
-4. Run the remote experiment via `uv run python scripts/remote_run.py > run.log 2>&1`.
-5. Read results with `grep "^val_bpb:\|^peak_vram_mb:" run.log`.
-6. If the grep output is empty, treat it as a crash and inspect `tail -n 50 run.log`.
-7. Record the result in `results.tsv` without committing that file.
-8. If val_bpb improved, keep the commit and continue from there.
-9. If val_bpb is tied or close, prefer the cleaner and more efficient hyperbolic algorithm.
-10. If val_bpb is clearly worse, reset back to the previous best commit.
+2. Decide on exactly one concrete hypothesis for the next experiment. If the hypothesis pool is weak or stale, refresh it from external primary sources first.
+3. Implement the experiment, with `hyperbolic/` as the default primary edit surface. Do not default to generic training hyperparameter tweaks.
+4. Commit the change.
+5. Run the remote experiment via `uv run python scripts/remote_run.py > run.log 2>&1`.
+6. Read results with `grep "^val_bpb:\|^peak_vram_mb:" run.log`.
+7. If the grep output is empty, treat it as a crash and inspect `tail -n 50 run.log`.
+8. Record the result in `results.tsv` without committing that file.
+9. If val_bpb improved, keep the commit and continue from there.
+10. If val_bpb is tied or close, prefer the cleaner and more efficient hyperbolic algorithm.
+11. If val_bpb is clearly worse, restore the previous best commit and move on.
 
 **Timeout**: if a remote run exceeds 15 minutes, kill it and treat it as a crash.
 

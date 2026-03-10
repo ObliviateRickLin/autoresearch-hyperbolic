@@ -174,8 +174,8 @@ class LorentzEmbeddings(nn.Module):
             self.manifold_in.random_normal(num_embeddings, embedding_dim, std=math.sqrt(0.02)),
             manifold=self.manifold_in,
         )
-        self.add_pos = LResNet(self.manifold_in, use_scale=True)
         if self.posit_embed:
+            self.add_pos = LResNet(self.manifold_in, use_scale=True)
             self.positional_encoding = ManifoldParameter(
                 self.manifold_in.random_normal(max_len, 1, embedding_dim, std=math.sqrt(0.02)),
                 manifold=self.manifold_in,
